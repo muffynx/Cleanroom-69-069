@@ -98,11 +98,39 @@ body.fit .hint{display:none}
 .pt.done .ho{opacity:.35}
 .zoom{position:absolute;right:16px;top:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 10px;font-size:13px}
 header{position:sticky}
+
+.pbtn{position:absolute;right:120px;top:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 10px;font-size:13px}
+#printArea{display:none}
+h1{padding-right:190px}
+@media (max-width:480px){h1 small{display:none}}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  html,body{background:#fff!important;color:#000!important;font-size:11px}
+  header,.tools,.legend,#dl,.reset,.sheet,.hint,.zoom,.pbtn{display:none!important}
+  main{padding:0;max-width:none}
+  .box{break-inside:avoid;border:1px solid #999;margin-bottom:6px;padding:6px}
+  .box.grey{display:none}
+  .scroll{overflow:visible;background:none}
+  .scroll svg{width:100%!important}
+  .sub{color:#333}
+  #printArea{display:block}
+  .ptitle{font-size:16px;font-weight:700;margin:0 0 6px}
+  .plegend{font-size:10px;margin-bottom:6px}
+  .plegend i{display:inline-block;width:10px;height:10px;margin:0 3px 0 10px;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.pt2{width:100%;border-collapse:collapse;font-size:10.5px;margin-top:8px}
+  table.pt2 th,table.pt2 td{border:1px solid #888;padding:3px 5px;text-align:left;vertical-align:top}
+  table.pt2 th{background:#e6e6e6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.pt2 tr{break-inside:avoid}
+  .pbox{width:14px;height:14px;border:1.5px solid #000;display:inline-block}
+  .tg{font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#fff;padding:0 4px;border-radius:3px}
+  .p2break{break-before:page}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
 <header id="hd" style="position:sticky">
-  <h1>ย้ายสาย 69-069 <small>· Cleanroom / Server Room</small></h1><button class="zoom" id="zoom">ย่อพอดีจอ</button>
+  <h1>ย้ายสาย 69-069 <small>· Cleanroom / Server Room</small></h1><button class="pbtn" id="pbtn">🖨 PDF</button><button class="zoom" id="zoom">ย่อพอดีจอ</button>
   <div class="tabs">
     <button class="tab on" data-f="F1">ชั้น 1</button>
     <button class="tab" data-f="F2">ชั้น 2</button>
@@ -122,7 +150,7 @@ header{position:sticky}
     <span><i class="sw" style="background:var(--face2);border:1px dashed #8995a2"></i>ไม่ย้าย</span>
   </div>
   <div class="tools"><input id="q" class="search" type="search" inputmode="numeric" placeholder="พิมพ์เลขพอร์ตเก่า เช่น 22"></div>
-  <div id="faces"></div>
+  <div id="printHead"></div><div id="faces"></div><div id="printArea"></div>
   <details id="dl"><summary>รายการทั้งหมด (เรียงตามพอร์ตเก่า)</summary><div class="list" id="list"></div></details>
   <button class="reset" id="reset">ล้างการติ๊กทั้งหมดของชั้นนี้</button>
 </main>
@@ -315,7 +343,33 @@ function faceHTML(s,map){
   const svg=`<svg viewBox="0 0 ${W} ${H}" style="width:max(100%,${M.minW}px)" xmlns="http://www.w3.org/2000/svg">
     <defs><linearGradient id="g${s.k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${M.chassis}" stop-opacity="1"/><stop offset="1" stop-color="#15191d"/></linearGradient>
     <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e0a24a"/><rect width="3" height="6" fill="#b26a00"/></pattern>
-    <style>.sl{fill:#b9c2cc;font-size:9px;text-anchor:middle;font-family:Arial,sans-serif}</style></defs>
+    <style>.sl{fill:#b9c2cc;font-size:9px;text-anchor:middle;font-family:Arial,sans-serif}
+.pbtn{position:absolute;right:120px;top:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 10px;font-size:13px}
+#printArea{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  html,body{background:#fff!important;color:#000!important;font-size:11px}
+  header,.tools,.legend,#dl,.reset,.sheet,.hint,.zoom,.pbtn{display:none!important}
+  main{padding:0;max-width:none}
+  .box{break-inside:avoid;border:1px solid #999;margin-bottom:6px;padding:6px}
+  .box.grey{display:none}
+  .scroll{overflow:visible;background:none}
+  .scroll svg{width:100%!important}
+  .sub{color:#333}
+  #printArea{display:block}
+  .ptitle{font-size:16px;font-weight:700;margin:0 0 6px}
+  .plegend{font-size:10px;margin-bottom:6px}
+  .plegend i{display:inline-block;width:10px;height:10px;margin:0 3px 0 10px;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.pt2{width:100%;border-collapse:collapse;font-size:10.5px;margin-top:8px}
+  table.pt2 th,table.pt2 td{border:1px solid #888;padding:3px 5px;text-align:left;vertical-align:top}
+  table.pt2 th{background:#e6e6e6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.pt2 tr{break-inside:avoid}
+  .pbox{width:14px;height:14px;border:1.5px solid #000;display:inline-block}
+  .tg{font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#fff;padding:0 4px;border-radius:3px}
+  .p2break{break-before:page}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></defs>
     <rect x="0" y="4" width="${ear+2}" height="${H-8}" rx="2" fill="#5d646c"/><circle cx="${ear/2}" cy="18" r="4" fill="#2a2f34"/><circle cx="${ear/2}" cy="${H-18}" r="4" fill="#2a2f34"/>
     <rect x="${W-ear-2}" y="4" width="${ear+2}" height="${H-8}" rx="2" fill="#5d646c"/><circle cx="${W-ear/2}" cy="18" r="4" fill="#2a2f34"/><circle cx="${W-ear/2}" cy="${H-18}" r="4" fill="#2a2f34"/>
     <rect x="${ear}" y="0" width="${W-ear*2}" height="${H}" rx="3" fill="url(#g${s.k})" stroke="#0c0f12"/>
@@ -400,6 +454,30 @@ $('#reset').addEventListener('click',()=>{
   Object.keys(state).forEach(k=>{if(F[floor].pre.some(p=>k.startsWith(p)))delete state[k]});save();closeSheet();all();
 });
 window.addEventListener('resize',setHH);
+
+function buildPrint(){
+  const cfg=F[floor], name={F1:'Cleanroom ชั้น 1',F2:'Cleanroom ชั้น 2',F3:'Server Room'}[floor];
+  $('#printHead').innerHTML=`<div id="ph" style="display:none"></div>`;
+  const rows=DATA[floor].slice().sort((a,b)=>(a.srcSw===b.srcSw?a.n-b.n:a.srcSw<b.srcSw?-1:1));
+  const tg=(t,c)=>`<span class="tg" style="background:${c}">${esc(t)}</span>`;
+  let h=`<div class="ptitle p2break">69-069 · ${name} — ตารางย้ายสาย</div>
+   <table class="pt2"><thead><tr><th>✓</th><th>พอร์ตเก่า</th><th>ไปที่</th><th>พอร์ตใหม่</th><th>VLAN</th><th>Label</th><th>หมายเหตุ</th></tr></thead><tbody>`;
+  cfg.main.forEach(m=>{h+=`<tr><td><span class="pbox"></span></td><td>${esc(m.from)}</td><td>${tg('สายหลัก','#dc2626')}</td><td>${esc(m.to)}</td><td></td><td>${esc(m.lab||'')}</td><td>${esc(m.note)}</td></tr>`});
+  rows.forEach(c=>{
+    const isNew=c.dest==='new', dn=isNew?'ตัวใหม่':cfg.othName;
+    h+=`<tr><td><span class="pbox"></span></td><td>${esc(c.old)}${c.desc?'<br><small>'+esc(c.desc)+'</small>':''}</td><td>${tg(dn,isNew?'#1f6feb':'#16a34a')}</td><td><b>${esc(c.port)}</b></td><td>${esc(c.vlan)}</td><td>${esc(c.label)}</td><td>${esc(c.note||'')}${c.st==='up'?' (ใช้งาน)':''}</td></tr>`;
+  });
+  h+='</tbody></table>';
+  $('#printArea').innerHTML=h;
+  const ph=document.createElement('div');
+  ph.innerHTML=`<div class="ptitle">69-069 Replace Switch NHK WG DDS · ${name}</div><div class="plegend"><i style="background:#1f6feb"></i>ไปตัวใหม่${cfg.othName?`<i style="background:#16a34a"></i>ไป ${esc(cfg.othName)}`:''}<i style="background:#dc2626"></i>สายหลัก<i style="background:#6f7a86"></i>มีเครื่องใช้งานอยู่<i style="background:#6b5b95"></i>มีสายเดิม · เลขในช่องปลายทาง = เลขพอร์ตเก่า</div>`;
+  ph.className='printonly';
+  $('#printHead').innerHTML='';$('#printHead').appendChild(ph);
+}
+const printCss=document.createElement('style');printCss.textContent='#printHead{display:none}@media print{#printHead{display:block}}';document.head.appendChild(printCss);
+window.addEventListener('beforeprint',()=>{sel=null;$('#sheet').classList.remove('on');renderFaces();buildPrint()});
+$('#pbtn').addEventListener('click',()=>{sel=null;$('#sheet').classList.remove('on');renderFaces();buildPrint();setTimeout(()=>window.print(),50)});
+
 document.body.classList.add('fit');try{if(localStorage.getItem('dds69069fit')==='0')document.body.classList.remove('fit')}catch(e){}
 function zl(){$('#zoom').textContent=document.body.classList.contains('fit')?'ขยายพอร์ต':'ย่อพอดีจอ'}zl();
 $('#zoom').addEventListener('click',()=>{document.body.classList.toggle('fit');try{localStorage.setItem('dds69069fit',document.body.classList.contains('fit')?'1':'0')}catch(e){};zl()});
