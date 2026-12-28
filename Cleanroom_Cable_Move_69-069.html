@@ -114,7 +114,7 @@ header{position:sticky}
     <span><i class="sw" style="background:var(--new)"></i>ไปตัวใหม่</span>
     <span><i class="sw" style="background:var(--oth)"></i><span id="lgOth">ไป 1st-3</span></span>
     <span><i class="sw" style="background:var(--main)"></i>สายหลัก</span>
-    <span><i class="sw" style="background:var(--inuse)"></i>เครื่องใช้อยู่ ห้ามแตะ</span>
+    <span><i class="sw" style="background:var(--inuse)"></i>มีเครื่องใช้งานอยู่</span>
     <span><i class="sw" style="background:#6b5b95"></i>มีสายเดิม</span>
     <span><i class="sw" style="background:repeating-linear-gradient(45deg,#b26a00,#b26a00 3px,#e0a24a 3px,#e0a24a 6px)"></i>กันไว้</span>
     <span><i class="sw" style="background:var(--free)"></i>ว่าง</span>
@@ -153,7 +153,7 @@ const F = {
       {id:'m2-41',from:'Cisco Gi1/0/41',to:'ตัวใหม่ 1/1/21',srcSw:'old',srcP:41,dstSw:'new',dstP:21,note:'Link ไป 2nd-1 พอร์ต 1/1/41 (2nd-1 และ 5140 ออกเน็ตผ่านเส้นนี้)',lab:'2ND1 ➜ 2ND11-21'}
     ],
     ctx:[
-      {name:'ArubaCX 6100 · CleanRoom_2nd_1',ip:'10.6.61.248 · พอร์ต 1/1/41 ต่อกับตัวใหม่ 1/1/21 (ไม่ต้องแตะ)'},
+      {name:'ArubaCX 6100 · CleanRoom_2nd_1',ip:'10.6.61.248 · พอร์ต 1/1/41 ต่อกับตัวใหม่ 1/1/21 (คงเดิม)'},
       {name:'ArubaCX 6100 · CleanRoom_2nd_2',ip:'10.6.80.252 · ไม่เกี่ยว'}
     ],
     sw:[
@@ -360,8 +360,8 @@ document.addEventListener('click',e=>{
   if(p){
     if(p.dataset.id){openSheet(p.dataset.id);return}
     const cl=p.getAttribute('class'), n=p.dataset.n, cfg=F[floor];
-    if(cl.includes('inuse'))info(`พอร์ต ${n} · มีเครื่องใช้งานอยู่ — ห้ามแตะ`);
-    else if(cl.includes('res'))info(`พอร์ต ${n} · กันไว้ ห้ามใช้`);
+    if(cl.includes('inuse'))info(`พอร์ต ${n} · มีเครื่องใช้งานอยู่ (คงเดิม ไม่ต้องย้าย)`);
+    else if(cl.includes('res'))info(`พอร์ต ${n} · กันไว้ (เว้นว่างไว้)`);
     else if(cl.includes('cable'))info(`พอร์ต ${n} · มีสายเดิมเสียบอยู่ (ไม่มีเครื่อง) — ปล่อยไว้`);
     else if(cl.includes('skip'))info(`พอร์ต ${n} · ไม่ย้าย${cfg.skipNote&&cfg.skipNote[n]?' — '+cfg.skipNote[n]:''}`);
     else info(`พอร์ต ${n} · ว่าง`);
@@ -379,7 +379,7 @@ $('#reset').addEventListener('click',()=>{
   Object.keys(state).forEach(k=>{if(F[floor].pre.some(p=>k.startsWith(p)))delete state[k]});save();closeSheet();all();
 });
 window.addEventListener('resize',setHH);
-try{if(localStorage.getItem('dds69069fit')==='1')document.body.classList.add('fit')}catch(e){}
+document.body.classList.add('fit');try{if(localStorage.getItem('dds69069fit')==='0')document.body.classList.remove('fit')}catch(e){}
 function zl(){$('#zoom').textContent=document.body.classList.contains('fit')?'ขยายพอร์ต':'ย่อพอดีจอ'}zl();
 $('#zoom').addEventListener('click',()=>{document.body.classList.toggle('fit');try{localStorage.setItem('dds69069fit',document.body.classList.contains('fit')?'1':'0')}catch(e){};zl()});
 all();
