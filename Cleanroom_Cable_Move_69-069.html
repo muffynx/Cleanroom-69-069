@@ -133,16 +133,16 @@ const F = {
   F1:{
     othName:'1st-3', othKey:'1st3', pre:['f1-','m1-'],
     main:[
-      {id:'m1-49',from:'A3600 G1/0/49',to:'ตัวใหม่ 1/1/22',srcSw:'old',srcP:'G49',dstSw:'new',dstP:22,note:'Uplink ไป Core-Sec 1/7/6 — ⚠️ ถ้าเป็นสายไฟเบอร์ ต้องใช้ช่อง SFP 1/1/25-28 และแจ้งแก้ config',lab:'CORE ➜ NEW-22'},
+      {id:'m1-49',from:'A3600 G1/0/49',to:'ตัวใหม่ 1/1/22',srcSw:'old',srcP:'G49',dstSw:'new',dstP:22,note:'Uplink ไป Core-Sec 1/7/6 — สาย LAN (RJ45) ย้ายมาเสียบได้เลย',lab:'CORE ➜ NEW-22'},
       {id:'m1-46',from:'1st-3 1/1/46',to:'ถอดออก',srcSw:'oth',srcP:46,dstSw:null,note:'⚠️ สายเก่าจาก A3600 G1/0/50 — ถอดออกก่อนเสียบ lag (กัน loop)',lab:''},
       {id:'m1-47',from:'ตัวใหม่ 1/1/23',to:'1st-3 1/1/47',srcSw:'new',srcP:23,dstSw:'oth',dstP:47,note:'lag 1 เส้นที่ 1 — สายใหม่',lab:'NEW-23 ➜ 1ST3-47'},
       {id:'m1-48',from:'ตัวใหม่ 1/1/24',to:'1st-3 1/1/48',srcSw:'new',srcP:24,dstSw:'oth',dstP:48,note:'lag 1 เส้นที่ 2 — สายใหม่',lab:'NEW-24 ➜ 1ST3-48'}
     ],
     sw:[
-      {k:'oth',role:'oth',model:'aruba48',name:'1st-3 · Aruba 6200F 48G',ip:'10.6.60.250',n:48,sfp:[49,50,51,52],
+      {k:'oth',role:'oth',model:'aruba48',name:'1st-3 · Aruba 6200F 48G',ip:'10.6.60.250 · S/N CN41LMF0H6',n:48,sfp:[49,50,51,52],
        base:{1:'inuse',2:'inuse',3:'inuse',4:'inuse',5:'inuse',6:'res',37:'inuse',41:'inuse',42:'inuse',43:'inuse',44:'inuse',45:'inuse'}},
       {k:'new',role:'new',model:'aruba24',name:'ตัวใหม่ 1st-2 · Aruba 6200F 24G',ip:'10.6.60.249 · S/N CN67LM7034',n:24,sfp:[25,26,27,28],base:{}},
-      {k:'old',role:'old',model:'a3600',name:'HP A3600 48G (ถอดออก)',ip:'10.6.60.249 เดิม · ถอดสายตามสี',n:48,sfp:['G49','G50','G51','G52'],
+      {k:'old',role:'old',model:'a3600',name:'HP A3600-48 v2 EI (ถอดออก)',ip:'10.6.60.249 เดิม · S/N CN27FG3064 (JG300A) · ถอดสายตามสี',n:48,sfp:['G49','G50','G51','G52'],
        base:{47:'skip',48:'skip','G51':'skip','G52':'skip','G50':'main:m1-46'}}
     ]
   },
@@ -157,10 +157,10 @@ const F = {
       {name:'ArubaCX 6100 · CleanRoom_2nd_2',ip:'10.6.80.252 · ไม่เกี่ยว'}
     ],
     sw:[
-      {k:'old',role:'old',model:'cisco48',name:'Cisco 2960X 48P (ถอดออก)',ip:'10.6.61.247 เดิม · ถอดสายตามสี',n:48,sfp:[49,50,51,52],
+      {k:'old',role:'old',model:'cisco48',name:'Cisco 2960X 48P (ถอดออก)',ip:'10.6.61.247 เดิม · S/N FCW1816A3NQ (WS-C2960X-48TS-L) · ถอดสายตามสี',n:48,sfp:[49,50,51,52],
        base:{1:'skip',19:'skip',29:'skip',33:'skip',28:'skip',44:'skip',48:'skip'}},
       {k:'new',role:'new',model:'aruba24',name:'ตัวใหม่ 2nd-11 · Aruba 6200F 24G',ip:'10.6.61.247 · S/N CN67LM70M1',n:24,sfp:[25,26,27,28],base:{}},
-      {k:'oth',role:'oth',model:'hp5140',name:'5140 (2nd-4) · HP 5140 48P',ip:'10.6.61.250 · ไม่ต้องถอด รับสายเพิ่ม',n:48,sfp:[49,50,51,52],
+      {k:'oth',role:'oth',model:'hp5140',name:'5140 (2nd-4) · HP 5140 48P',ip:'10.6.61.250 · S/N CN26KZS01C · ไม่ต้องถอด รับสายเพิ่ม',n:48,sfp:[49,50,51,52],
        base:{12:'inuse',15:'inuse',23:'inuse',24:'inuse',25:'inuse',26:'inuse',28:'inuse',30:'inuse',41:'inuse',43:'inuse',44:'inuse',48:'inuse',
              1:'cable',2:'cable',3:'cable',7:'cable',8:'cable',9:'cable',10:'cable',37:'cable',46:'cable'}}
     ],
@@ -197,7 +197,7 @@ function byId(id){
 const MODELS={
   aruba24:{groups:[6,6],left:46,chassis:'#2c3035',label:'Aruba 6200F 24G Class4 PoE 4SFP+',console:'aruba',minW:620},
   aruba48:{groups:[6,6,6,6],left:46,chassis:'#2c3035',label:'Aruba 6200F 48G Class4 PoE 4SFP+',console:'aruba',minW:980},
-  a3600:{groups:[6,6,6,6],left:60,chassis:'#3a3f44',label:'HP A3600-48',console:'hp',minW:980},
+  a3600:{groups:[6,6,6,6],left:60,chassis:'#3a3f44',label:'HP A3600-48 v2 EI',console:'hp',minW:980},
   cisco48:{groups:[6,6,6,6],left:78,chassis:'#2f3d4a',label:'Catalyst 2960-X 48',console:'cisco',minW:1000},
   hp5140:{groups:[6,6,6,6],left:40,chassis:'#3b4046',label:'HPE 5140 48G 4SFP+',console:'hp',minW:980}
 };
