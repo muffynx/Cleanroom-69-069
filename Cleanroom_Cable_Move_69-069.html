@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ย้ายสาย Cleanroom – 69-069</title>
+<style>
+:root{
+  --bg:#eef1f5; --card:#fff; --ink:#1b2430; --muted:#6b7785; --line:#d6dde5;
+  --face:#2b3138; --face2:#3a424b; --hole:#141a20;
+  --new:#1f6feb; --oth:#16a34a; --main:#dc2626; --inuse:#7c8794; --free:#e9edf2;
+  --warn:#c62828; --warn-bg:#fdecea; --amber:#b26a00; --amber-bg:#fff4e0;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0f141a;--card:#1a222c;--ink:#e6edf3;--muted:#93a1b0;--line:#2c3744;--face:#232a31;--face2:#2f3841;--hole:#0b0f13;
+  --free:#3a444f;--inuse:#5d6875;--warn:#ff6b6b;--warn-bg:#3a1717;--amber:#ffb547;--amber-bg:#3a2a10}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;font-size:16px;line-height:1.45}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px 8px}
+h1{font-size:17px;margin:0 0 8px}
+h1 small{color:var(--muted);font-weight:400}
+.tabs{display:flex;gap:8px}
+.tab{flex:1;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:700}
+.tab.on{border-color:var(--new);background:var(--new);color:#fff}
+.prog{margin-top:8px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.bar{flex:1;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--oth);transition:width .3s}
+main{padding:12px 12px 160px;max-width:760px;margin:0 auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;margin:4px 2px 12px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:16px;height:16px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:12px}
+.box.grey{opacity:.6}
+.box h2{font-size:15px;margin:0 0 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.role{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;color:#fff}
+.role.old{background:var(--main)} .role.new{background:var(--new)} .role.oth{background:var(--oth)} .role.ctx{background:var(--inuse)}
+.sub{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.face{background:var(--face);border-radius:8px;padding:8px 8px 6px;overflow-x:auto}
+.blk{display:grid;grid-template-columns:repeat(12,minmax(22px,1fr));gap:3px;margin-bottom:6px}
+.num{font-size:9px;color:#9aa6b2;text-align:center;line-height:1}
+.p{aspect-ratio:1/0.9;border-radius:3px;background:var(--hole);border:1px solid #000;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;cursor:pointer;position:relative;padding:0;font-family:inherit}
+.p.free{background:var(--free);color:transparent;border-color:#56606a}
+.p.new{background:var(--new)} .p.oth{background:var(--oth)} .p.main{background:var(--main)}
+.p.inuse{background:var(--inuse);color:#eef}
+.p.res{background:repeating-linear-gradient(45deg,#b26a00,#b26a00 3px,#e0a24a 3px,#e0a24a 6px);color:#fff}
+.p.skip{background:var(--face2);color:#8995a2;border:1px dashed #8995a2}
+.p.cable{background:#6b5b95;color:#fff}
+.p.done::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#6ee7a0;font-size:15px;border-radius:2px}
+.p.sel{outline:3px solid #ffd400;outline-offset:1px;z-index:2}
+.p.warnp{box-shadow:inset 0 0 0 2px #ffd400}
+.sfp{display:flex;gap:4px;align-items:center;margin-top:2px}
+.sfp .lbl{font-size:10px;color:#9aa6b2;margin-right:4px}
+.sfp .p{width:30px;aspect-ratio:1.3/1;font-size:10px}
+.tools{position:sticky;top:var(--hh,110px);z-index:10;background:var(--bg);padding:6px 0 8px}
+.search{width:100%;padding:11px 14px;font-size:17px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+summary{padding:12px 14px;font-weight:700;cursor:pointer}
+.list{padding:0 10px 10px}
+.row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-top:1px solid var(--line);cursor:pointer}
+.row .a{font-weight:800;min-width:48px}
+.row .b{flex:1}
+.row .t{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;color:#fff}
+.row.done{opacity:.45}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.15);padding:12px 16px calc(12px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .2s}
+.sheet.on{transform:none}
+.sheet .big{display:flex;align-items:center;gap:10px;font-size:15px}
+.sheet .big b{font-size:24px}
+.sheet .x{margin-left:auto;border:0;background:var(--bg);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:18px}
+.sheet .meta{font-size:13px;color:var(--muted);margin-top:4px}
+.lab{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(--bg);border:1px dashed var(--line);border-radius:6px;padding:1px 6px;display:inline-block;margin-top:6px}
+.note{font-size:13px;color:var(--amber);background:var(--amber-bg);border-radius:6px;padding:4px 8px;margin-top:6px}
+.note.w{color:var(--warn);background:var(--warn-bg);font-weight:700}
+.done-btn{margin-top:10px;width:100%;padding:13px;border:0;border-radius:10px;font-size:17px;font-weight:700;background:var(--oth);color:#fff}
+.done-btn.undo{background:var(--line);color:var(--ink)}
+.empty{color:var(--muted);padding:10px}
+.reset{display:block;margin:16px auto 0;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;background:#11161b}
+.scroll svg{display:block;height:auto}
+body.fit .scroll svg{width:100%!important}
+.hint{font-size:11px;color:var(--muted);margin:4px 2px 0}
+body.fit .hint{display:none}
+.pt{cursor:pointer}
+.pt .fr{fill:#c9ced4;stroke:#7d858e;stroke-width:.6}
+.pt .ho{fill:#0b0e11}
+.pt.free .ho{fill:#1a1f24}
+.pt.new .ho{fill:var(--new)} .pt.oth .ho{fill:var(--oth)} .pt.main .ho{fill:var(--main)}
+.pt.inuse .ho{fill:#6f7a86} .pt.cable .ho{fill:#6b5b95} .pt.skip .ho{fill:#2a3036}
+.pt.res .ho{fill:url(#hatch)}
+.pt text{fill:#fff;font-weight:800;font-size:11px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pt.inuse text{fill:#e8ecf0}
+.pt.skip text{fill:#7f8a95;font-weight:600}
+.pt.sel .fr{stroke:#ffd400;stroke-width:3}
+.pt.warnp .fr{stroke:#ffd400;stroke-width:1.6}
+.pt .ck{display:none}
+.pt.done .ck{display:inline}
+.pt.done .ho{opacity:.35}
+.zoom{position:absolute;right:16px;top:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 10px;font-size:13px}
+header{position:sticky}
+</style>
+</head>
+<body>
+<header id="hd" style="position:sticky">
+  <h1>ย้ายสาย Cleanroom <small>· 69-069</small></h1><button class="zoom" id="zoom">ย่อพอดีจอ</button>
+  <div class="tabs">
+    <button class="tab on" data-f="F1">ชั้น 1</button>
+    <button class="tab" data-f="F2">ชั้น 2</button>
+  </div>
+  <div class="prog"><span id="pt"></span><div class="bar"><i id="pb"></i></div></div>
+</header>
+<main>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--new)"></i>ไปตัวใหม่</span>
+    <span><i class="sw" style="background:var(--oth)"></i><span id="lgOth">ไป 1st-3</span></span>
+    <span><i class="sw" style="background:var(--main)"></i>สายหลัก</span>
+    <span><i class="sw" style="background:var(--inuse)"></i>เครื่องใช้อยู่ ห้ามแตะ</span>
+    <span><i class="sw" style="background:#6b5b95"></i>มีสายเดิม</span>
+    <span><i class="sw" style="background:repeating-linear-gradient(45deg,#b26a00,#b26a00 3px,#e0a24a 3px,#e0a24a 6px)"></i>กันไว้</span>
+    <span><i class="sw" style="background:var(--free)"></i>ว่าง</span>
+    <span><i class="sw" style="background:var(--face2);border:1px dashed #8995a2"></i>ไม่ย้าย</span>
+  </div>
+  <div class="tools"><input id="q" class="search" type="search" inputmode="numeric" placeholder="พิมพ์เลขพอร์ตเก่า เช่น 22"></div>
+  <div id="faces"></div>
+  <details id="dl"><summary>รายการทั้งหมด (เรียงตามพอร์ตเก่า)</summary><div class="list" id="list"></div></details>
+  <button class="reset" id="reset">ล้างการติ๊กทั้งหมดของชั้นนี้</button>
+</main>
+<div class="sheet" id="sheet"></div>
+<script>
+const DATA = {"F1": [{"id": "f1-1", "old": "Eth1/0/1", "oldShort": "E1", "n": 1, "dest": "new", "port": "1/1/1", "vlan": "65", "st": "up", "desc": "To Computer AGV", "note": "", "label": "E1 ➜ NEW-1"}, {"id": "f1-2", "old": "Eth1/0/2", "oldShort": "E2", "n": 2, "dest": "new", "port": "1/1/2", "vlan": "60", "st": "down", "desc": "", "note": "", "label": "E2 ➜ NEW-2"}, {"id": "f1-3", "old": "Eth1/0/3", "oldShort": "E3", "n": 3, "dest": "new", "port": "1/1/3", "vlan": "65", "st": "up", "desc": "", "note": "", "label": "E3 ➜ NEW-3"}, {"id": "f1-4", "old": "Eth1/0/4", "oldShort": "E4", "n": 4, "dest": "new", "port": "1/1/4", "vlan": "65", "st": "down", "desc": "", "note": "", "label": "E4 ➜ NEW-4"}, {"id": "f1-5", "old": "Eth1/0/5", "oldShort": "E5", "n": 5, "dest": "new", "port": "1/1/5", "vlan": "80", "st": "up", "desc": "", "note": "", "label": "E5 ➜ NEW-5"}, {"id": "f1-6", "old": "Eth1/0/6", "oldShort": "E6", "n": 6, "dest": "new", "port": "1/1/6", "vlan": "65", "st": "up", "desc": "", "note": "", "label": "E6 ➜ NEW-6"}, {"id": "f1-7", "old": "Eth1/0/7", "oldShort": "E7", "n": 7, "dest": "new", "port": "1/1/7", "vlan": "63", "st": "up", "desc": "", "note": "", "label": "E7 ➜ NEW-7"}, {"id": "f1-8", "old": "Eth1/0/8", "oldShort": "E8", "n": 8, "dest": "new", "port": "1/1/8", "vlan": "63", "st": "up", "desc": "", "note": "", "label": "E8 ➜ NEW-8"}, {"id": "f1-9", "old": "Eth1/0/9", "oldShort": "E9", "n": 9, "dest": "new", "port": "1/1/9", "vlan": "63", "st": "up", "desc": "", "note": "", "label": "E9 ➜ NEW-9"}, {"id": "f1-10", "old": "Eth1/0/10", "oldShort": "E10", "n": 10, "dest": "new", "port": "1/1/10", "vlan": "63", "st": "down", "desc": "", "note": "", "label": "E10 ➜ NEW-10"}, {"id": "f1-11", "old": "Eth1/0/11", "oldShort": "E11", "n": 11, "dest": "new", "port": "1/1/11", "vlan": "65", "st": "up", "desc": "", "note": "", "label": "E11 ➜ NEW-11"}, {"id": "f1-12", "old": "Eth1/0/12", "oldShort": "E12", "n": 12, "dest": "new", "port": "1/1/12", "vlan": "80", "st": "up", "desc": "", "note": "", "label": "E12 ➜ NEW-12"}, {"id": "f1-13", "old": "Eth1/0/13", "oldShort": "E13", "n": 13, "dest": "new", "port": "1/1/13", "vlan": "60", "st": "up", "desc": "", "note": "มีหลายเครื่องต่อพ่วง (hub)", "label": "E13 ➜ NEW-13"}, {"id": "f1-14", "old": "Eth1/0/14", "oldShort": "E14", "n": 14, "dest": "new", "port": "1/1/14", "vlan": "65", "st": "up", "desc": "", "note": "", "label": "E14 ➜ NEW-14"}, {"id": "f1-15", "old": "Eth1/0/15", "oldShort": "E15", "n": 15, "dest": "new", "port": "1/1/15", "vlan": "63", "st": "up", "desc": "", "note": "", "label": "E15 ➜ NEW-15"}, {"id": "f1-16", "old": "Eth1/0/16", "oldShort": "E16", "n": 16, "dest": "new", "port": "1/1/16", "vlan": "63", "st": "up", "desc": "", "note": "", "label": "E16 ➜ NEW-16"}, {"id": "f1-17", "old": "Eth1/0/17", "oldShort": "E17", "n": 17, "dest": "new", "port": "1/1/17", "vlan": "60", "st": "down", "desc": "", "note": "", "label": "E17 ➜ NEW-17"}, {"id": "f1-18", "old": "Eth1/0/18", "oldShort": "E18", "n": 18, "dest": "new", "port": "1/1/18", "vlan": "60", "st": "down", "desc": "", "note": "", "label": "E18 ➜ NEW-18"}, {"id": "f1-19", "old": "Eth1/0/19", "oldShort": "E19", "n": 19, "dest": "new", "port": "1/1/19", "vlan": "60", "st": "down", "desc": "", "note": "", "label": "E19 ➜ NEW-19"}, {"id": "f1-20", "old": "Eth1/0/20", "oldShort": "E20", "n": 20, "dest": "new", "port": "1/1/20", "vlan": "60", "st": "down", "desc": "", "note": "", "label": "E20 ➜ NEW-20"}, {"id": "f1-21", "old": "Eth1/0/21", "oldShort": "E21", "n": 21, "dest": "new", "port": "1/1/21", "vlan": "60", "st": "up", "desc": "", "note": "", "label": "E21 ➜ NEW-21"}, {"id": "f1-22", "old": "Eth1/0/22", "oldShort": "E22", "n": 22, "dest": "1st3", "port": "1/1/22", "vlan": "65", "st": "up", "desc": "", "note": "", "label": "E22 ➜ 1ST3-22"}, {"id": "f1-23", "old": "Eth1/0/23", "oldShort": "E23", "n": 23, "dest": "1st3", "port": "1/1/23", "vlan": "65", "st": "up", "desc": "", "note": "", "label": "E23 ➜ 1ST3-23"}, {"id": "f1-24", "old": "Eth1/0/24", "oldShort": "E24", "n": 24, "dest": "1st3", "port": "1/1/24", "vlan": "64", "st": "up", "desc": "", "note": "", "label": "E24 ➜ 1ST3-24"}, {"id": "f1-25", "old": "Eth1/0/25", "oldShort": "E25", "n": 25, "dest": "1st3", "port": "1/1/25", "vlan": "64", "st": "up", "desc": "", "note": "", "label": "E25 ➜ 1ST3-25"}, {"id": "f1-26", "old": "Eth1/0/26", "oldShort": "E26", "n": 26, "dest": "1st3", "port": "1/1/26", "vlan": "64", "st": "up", "desc": "", "note": "", "label": "E26 ➜ 1ST3-26"}, {"id": "f1-27", "old": "Eth1/0/27", "oldShort": "E27", "n": 27, "dest": "1st3", "port": "1/1/27", "vlan": "64", "st": "up", "desc": "", "note": "", "label": "E27 ➜ 1ST3-27"}, {"id": "f1-28", "old": "Eth1/0/28", "oldShort": "E28", "n": 28, "dest": "1st3", "port": "1/1/28", "vlan": "80", "st": "up", "desc": "", "note": "มีหลายเครื่องต่อพ่วง (hub)", "label": "E28 ➜ 1ST3-28"}, {"id": "f1-29", "old": "Eth1/0/29", "oldShort": "E29", "n": 29, "dest": "1st3", "port": "1/1/29", "vlan": "60", "st": "up", "desc": "", "note": "", "label": "E29 ➜ 1ST3-29"}, {"id": "f1-30", "old": "Eth1/0/30", "oldShort": "E30", "n": 30, "dest": "1st3", "port": "1/1/30", "vlan": "64", "st": "up", "desc": "", "note": "", "label": "E30 ➜ 1ST3-30"}, {"id": "f1-31", "old": "Eth1/0/31", "oldShort": "E31", "n": 31, "dest": "1st3", "port": "1/1/31", "vlan": "64", "st": "up", "desc": "", "note": "", "label": "E31 ➜ 1ST3-31"}, {"id": "f1-32", "old": "Eth1/0/32", "oldShort": "E32", "n": 32, "dest": "1st3", "port": "1/1/32", "vlan": "64", "st": "up", "desc": "", "note": "", "label": "E32 ➜ 1ST3-32"}, {"id": "f1-33", "old": "Eth1/0/33", "oldShort": "E33", "n": 33, "dest": "1st3", "port": "1/1/33", "vlan": "63", "st": "up", "desc": "", "note": "", "label": "E33 ➜ 1ST3-33"}, {"id": "f1-34", "old": "Eth1/0/34", "oldShort": "E34", "n": 34, "dest": "1st3", "port": "1/1/34", "vlan": "63", "st": "up", "desc": "", "note": "", "label": "E34 ➜ 1ST3-34"}, {"id": "f1-35", "old": "Eth1/0/35", "oldShort": "E35", "n": 35, "dest": "1st3", "port": "1/1/35", "vlan": "63", "st": "up", "desc": "", "note": "", "label": "E35 ➜ 1ST3-35"}, {"id": "f1-36", "old": "Eth1/0/36", "oldShort": "E36", "n": 36, "dest": "1st3", "port": "1/1/36", "vlan": "63", "st": "up", "desc": "", "note": "", "label": "E36 ➜ 1ST3-36"}, {"id": "f1-37", "old": "Eth1/0/37", "oldShort": "E37", "n": 37, "dest": "1st3", "port": "1/1/10", "vlan": "63", "st": "down", "desc": "", "note": "1st-3 พอร์ต 37 มีเครื่องใช้อยู่ → ไปลง 10 แทน", "label": "E37 ➜ 1ST3-10"}, {"id": "f1-38", "old": "Eth1/0/38", "oldShort": "E38", "n": 38, "dest": "1st3", "port": "1/1/38", "vlan": "63", "st": "up", "desc": "", "note": "", "label": "E38 ➜ 1ST3-38"}, {"id": "f1-39", "old": "Eth1/0/39", "oldShort": "E39", "n": 39, "dest": "1st3", "port": "1/1/39", "vlan": "63", "st": "up", "desc": "", "note": "", "label": "E39 ➜ 1ST3-39"}, {"id": "f1-40", "old": "Eth1/0/40", "oldShort": "E40", "n": 40, "dest": "1st3", "port": "1/1/40", "vlan": "60", "st": "down", "desc": "", "note": "", "label": "E40 ➜ 1ST3-40"}, {"id": "f1-41", "old": "Eth1/0/41", "oldShort": "E41", "n": 41, "dest": "1st3", "port": "1/1/11", "vlan": "60", "st": "down", "desc": "", "note": "1st-3 พอร์ต 41 มีเครื่องใช้อยู่ → ไปลง 11 แทน", "label": "E41 ➜ 1ST3-11"}, {"id": "f1-42", "old": "Eth1/0/42", "oldShort": "E42", "n": 42, "dest": "1st3", "port": "1/1/7", "vlan": "65", "st": "up", "desc": "", "note": "1st-3 พอร์ต 42-44 มีเครื่องใช้อยู่ → ไปลง 7-9 แทน", "label": "E42 ➜ 1ST3-7"}, {"id": "f1-43", "old": "Eth1/0/43", "oldShort": "E43", "n": 43, "dest": "1st3", "port": "1/1/8", "vlan": "65", "st": "up", "desc": "", "note": "1st-3 พอร์ต 42-44 มีเครื่องใช้อยู่ → ไปลง 7-9 แทน", "label": "E43 ➜ 1ST3-8"}, {"id": "f1-44", "old": "Eth1/0/44", "oldShort": "E44", "n": 44, "dest": "1st3", "port": "1/1/9", "vlan": "65", "st": "up", "desc": "", "note": "1st-3 พอร์ต 42-44 มีเครื่องใช้อยู่ → ไปลง 7-9 แทน", "label": "E44 ➜ 1ST3-9"}, {"id": "f1-45", "old": "Eth1/0/45", "oldShort": "E45", "n": 45, "dest": "1st3", "port": "1/1/12", "vlan": "60", "st": "down", "desc": "", "note": "1st-3 พอร์ต 45 มีเครื่องใช้อยู่ → ไปลง 12 แทน", "label": "E45 ➜ 1ST3-12"}, {"id": "f1-46", "old": "Eth1/0/46", "oldShort": "E46", "n": 46, "dest": "1st3", "port": "1/1/46", "vlan": "trunk", "st": "down", "desc": "", "note": "⚠️ ตามสายก่อนว่าไปไหน — เสียบได้หลังถอดสายเก่าที่ 1st-3 1/1/46 แล้วเท่านั้น ถ้าไม่มีสาย ข้ามได้", "label": "E46 ➜ 1ST3-46"}], "F2": [{"id": "f2-2", "old": "Gi1/0/2", "oldShort": "G2", "n": 2, "dest": "new", "port": "1/1/4", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G2 ➜ 2ND11-4", "len": "64"}, {"id": "f2-3", "old": "Gi1/0/3", "oldShort": "G3", "n": 3, "dest": "new", "port": "1/1/5", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G3 ➜ 2ND11-5", "len": "80"}, {"id": "f2-4", "old": "Gi1/0/4", "oldShort": "G4", "n": 4, "dest": "5140", "port": "GE1/0/4", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G4 ➜ 5140-4", "len": "80"}, {"id": "f2-5", "old": "Gi1/0/5", "oldShort": "G5", "n": 5, "dest": "5140", "port": "GE1/0/5", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G5 ➜ 5140-5", "len": "80"}, {"id": "f2-6", "old": "Gi1/0/6", "oldShort": "G6", "n": 6, "dest": "5140", "port": "GE1/0/6", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G6 ➜ 5140-6", "len": "24"}, {"id": "f2-7", "old": "Gi1/0/7", "oldShort": "G7", "n": 7, "dest": "new", "port": "1/1/6", "vlan": "61", "st": "idle", "desc": "", "note": "⚠️ สายอาจเสีย (สายเสีย? Pair D 1m)", "label": "G7 ➜ 2ND11-6", "len": "30"}, {"id": "f2-8", "old": "Gi1/0/8", "oldShort": "G8", "n": 8, "dest": "new", "port": "1/1/7", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G8 ➜ 2ND11-7", "len": "26"}, {"id": "f2-9", "old": "Gi1/0/9", "oldShort": "G9", "n": 9, "dest": "new", "port": "1/1/8", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G9 ➜ 2ND11-8", "len": "29"}, {"id": "f2-10", "old": "Gi1/0/10", "oldShort": "G10", "n": 10, "dest": "new", "port": "1/1/9", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G10 ➜ 2ND11-9", "len": "22"}, {"id": "f2-11", "old": "Gi1/0/11", "oldShort": "G11", "n": 11, "dest": "new", "port": "1/1/10", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G11 ➜ 2ND11-10", "len": "30"}, {"id": "f2-12", "old": "Gi1/0/12", "oldShort": "G12", "n": 12, "dest": "new", "port": "1/1/11", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G12 ➜ 2ND11-11", "len": "28"}, {"id": "f2-13", "old": "Gi1/0/13", "oldShort": "G13", "n": 13, "dest": "5140", "port": "GE1/0/13", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G13 ➜ 5140-13", "len": "51"}, {"id": "f2-14", "old": "Gi1/0/14", "oldShort": "G14", "n": 14, "dest": "5140", "port": "GE1/0/14", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G14 ➜ 5140-14", "len": "23"}, {"id": "f2-15", "old": "Gi1/0/15", "oldShort": "G15", "n": 15, "dest": "new", "port": "1/1/12", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G15 ➜ 2ND11-12", "len": "30"}, {"id": "f2-16", "old": "Gi1/0/16", "oldShort": "G16", "n": 16, "dest": "5140", "port": "GE1/0/16", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G16 ➜ 5140-16", "len": "28"}, {"id": "f2-17", "old": "Gi1/0/17", "oldShort": "G17", "n": 17, "dest": "5140", "port": "GE1/0/17", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G17 ➜ 5140-17", "len": "10"}, {"id": "f2-18", "old": "Gi1/0/18", "oldShort": "G18", "n": 18, "dest": "5140", "port": "GE1/0/18", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G18 ➜ 5140-18", "len": "24"}, {"id": "f2-20", "old": "Gi1/0/20", "oldShort": "G20", "n": 20, "dest": "5140", "port": "GE1/0/19", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G20 ➜ 5140-19", "len": "22"}, {"id": "f2-21", "old": "Gi1/0/21", "oldShort": "G21", "n": 21, "dest": "5140", "port": "GE1/0/21", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G21 ➜ 5140-21", "len": "57"}, {"id": "f2-22", "old": "Gi1/0/22", "oldShort": "G22", "n": 22, "dest": "5140", "port": "GE1/0/22", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G22 ➜ 5140-22", "len": "23"}, {"id": "f2-23", "old": "Gi1/0/23", "oldShort": "G23", "n": 23, "dest": "5140", "port": "GE1/0/27", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G23 ➜ 5140-27", "len": "57"}, {"id": "f2-24", "old": "Gi1/0/24", "oldShort": "G24", "n": 24, "dest": "5140", "port": "GE1/0/29", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G24 ➜ 5140-29", "len": "9"}, {"id": "f2-25", "old": "Gi1/0/25", "oldShort": "G25", "n": 25, "dest": "5140", "port": "GE1/0/33", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G25 ➜ 5140-33", "len": "9"}, {"id": "f2-26", "old": "Gi1/0/26", "oldShort": "G26", "n": 26, "dest": "5140", "port": "GE1/0/34", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G26 ➜ 5140-34", "len": "24"}, {"id": "f2-27", "old": "Gi1/0/27", "oldShort": "G27", "n": 27, "dest": "5140", "port": "GE1/0/20", "vlan": "60", "st": "idle", "desc": "", "note": "⚠️ สาย Short — แก้สายก่อนใช้งาน (VLAN 60)", "label": "G27 ➜ 5140-20", "len": "21"}, {"id": "f2-30", "old": "Gi1/0/30", "oldShort": "G30", "n": 30, "dest": "new", "port": "1/1/13", "vlan": "61", "st": "idle", "desc": "", "note": "⚠️ สายอาจเสีย (Pair A,D 0m (สาย 2 คู่/เสีย))", "label": "G30 ➜ 2ND11-13", "len": "24"}, {"id": "f2-31", "old": "Gi1/0/31", "oldShort": "G31", "n": 31, "dest": "5140", "port": "GE1/0/31", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G31 ➜ 5140-31", "len": "26"}, {"id": "f2-32", "old": "Gi1/0/32", "oldShort": "G32", "n": 32, "dest": "5140", "port": "GE1/0/32", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G32 ➜ 5140-32", "len": "37"}, {"id": "f2-34", "old": "Gi1/0/34", "oldShort": "G34", "n": 34, "dest": "new", "port": "1/1/1", "vlan": "61", "st": "up", "desc": "", "note": "", "label": "G34 ➜ 2ND11-1", "len": ""}, {"id": "f2-35", "old": "Gi1/0/35", "oldShort": "G35", "n": 35, "dest": "5140", "port": "GE1/0/35", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G35 ➜ 5140-35", "len": "28"}, {"id": "f2-36", "old": "Gi1/0/36", "oldShort": "G36", "n": 36, "dest": "new", "port": "1/1/14", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G36 ➜ 2ND11-14", "len": "62"}, {"id": "f2-37", "old": "Gi1/0/37", "oldShort": "G37", "n": 37, "dest": "new", "port": "1/1/15", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G37 ➜ 2ND11-15", "len": "31"}, {"id": "f2-38", "old": "Gi1/0/38", "oldShort": "G38", "n": 38, "dest": "5140", "port": "GE1/0/38", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G38 ➜ 5140-38", "len": "31"}, {"id": "f2-39", "old": "Gi1/0/39", "oldShort": "G39", "n": 39, "dest": "5140", "port": "GE1/0/39", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G39 ➜ 5140-39", "len": "31"}, {"id": "f2-40", "old": "Gi1/0/40", "oldShort": "G40", "n": 40, "dest": "5140", "port": "GE1/0/40", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G40 ➜ 5140-40", "len": "28"}, {"id": "f2-42", "old": "Gi1/0/42", "oldShort": "G42", "n": 42, "dest": "5140", "port": "GE1/0/42", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G42 ➜ 5140-42", "len": "23"}, {"id": "f2-43", "old": "Gi1/0/43", "oldShort": "G43", "n": 43, "dest": "new", "port": "1/1/16", "vlan": "61", "st": "idle", "desc": "", "note": "", "label": "G43 ➜ 2ND11-16", "len": "23"}, {"id": "f2-45", "old": "Gi1/0/45", "oldShort": "G45", "n": 45, "dest": "new", "port": "1/1/2", "vlan": "61", "st": "up", "desc": "", "note": "", "label": "G45 ➜ 2ND11-2", "len": ""}, {"id": "f2-46", "old": "Gi1/0/46", "oldShort": "G46", "n": 46, "dest": "new", "port": "1/1/3", "vlan": "61", "st": "up", "desc": "", "note": "มีหลายเครื่องต่อพ่วง (hub)", "label": "G46 ➜ 2ND11-3", "len": ""}]};
+/* port maps: kind = cable id | 'inuse' | 'res' | 'free' | 'skip' | 'cable' | 'main:<id>' */
+const F = {
+  F1:{
+    othName:'1st-3', othKey:'1st3', pre:['f1-','m1-'],
+    main:[
+      {id:'m1-49',from:'A3600 G1/0/49',to:'ตัวใหม่ 1/1/22',srcSw:'old',srcP:'G49',dstSw:'new',dstP:22,note:'Uplink ไป Core-Sec 1/7/6 — ⚠️ ถ้าเป็นสายไฟเบอร์ ต้องใช้ช่อง SFP 1/1/25-28 และแจ้งแก้ config',lab:'CORE ➜ NEW-22'},
+      {id:'m1-46',from:'1st-3 1/1/46',to:'ถอดออก',srcSw:'oth',srcP:46,dstSw:null,note:'⚠️ สายเก่าจาก A3600 G1/0/50 — ถอดออกก่อนเสียบ lag (กัน loop)',lab:''},
+      {id:'m1-47',from:'ตัวใหม่ 1/1/23',to:'1st-3 1/1/47',srcSw:'new',srcP:23,dstSw:'oth',dstP:47,note:'lag 1 เส้นที่ 1 — สายใหม่',lab:'NEW-23 ➜ 1ST3-47'},
+      {id:'m1-48',from:'ตัวใหม่ 1/1/24',to:'1st-3 1/1/48',srcSw:'new',srcP:24,dstSw:'oth',dstP:48,note:'lag 1 เส้นที่ 2 — สายใหม่',lab:'NEW-24 ➜ 1ST3-48'}
+    ],
+    sw:[
+      {k:'oth',role:'oth',model:'aruba48',name:'1st-3 · Aruba 6200F 48G',ip:'10.6.60.250',n:48,sfp:[49,50,51,52],
+       base:{1:'inuse',2:'inuse',3:'inuse',4:'inuse',5:'inuse',6:'res',37:'inuse',41:'inuse',42:'inuse',43:'inuse',44:'inuse',45:'inuse'}},
+      {k:'new',role:'new',model:'aruba24',name:'ตัวใหม่ 1st-2 · Aruba 6200F 24G',ip:'10.6.60.249 · S/N CN67LM7034',n:24,sfp:[25,26,27,28],base:{}},
+      {k:'old',role:'old',model:'a3600',name:'HP A3600 48G (ถอดออก)',ip:'10.6.60.249 เดิม · ถอดสายตามสี',n:48,sfp:['G49','G50','G51','G52'],
+       base:{47:'skip',48:'skip','G51':'skip','G52':'skip','G50':'main:m1-46'}}
+    ]
+  },
+  F2:{
+    othName:'5140 (2nd-4)', othKey:'5140', pre:['f2-','m2-'],
+    main:[
+      {id:'m2-47',from:'Cisco Gi1/0/47',to:'ตัวใหม่ 1/1/20',srcSw:'old',srcP:47,dstSw:'new',dstP:20,note:'Uplink ไป Core-Sec 1/7/5',lab:'CORE ➜ 2ND11-20'},
+      {id:'m2-41',from:'Cisco Gi1/0/41',to:'ตัวใหม่ 1/1/21',srcSw:'old',srcP:41,dstSw:'new',dstP:21,note:'Link ไป 2nd-1 พอร์ต 1/1/41 (2nd-1 และ 5140 ออกเน็ตผ่านเส้นนี้)',lab:'2ND1 ➜ 2ND11-21'}
+    ],
+    ctx:[
+      {name:'ArubaCX 6100 · CleanRoom_2nd_1',ip:'10.6.61.248 · พอร์ต 1/1/41 ต่อกับตัวใหม่ 1/1/21 (ไม่ต้องแตะ)'},
+      {name:'ArubaCX 6100 · CleanRoom_2nd_2',ip:'10.6.80.252 · ไม่เกี่ยว'}
+    ],
+    sw:[
+      {k:'old',role:'old',model:'cisco48',name:'Cisco 2960X 48P (ถอดออก)',ip:'10.6.61.247 เดิม · ถอดสายตามสี',n:48,sfp:[49,50,51,52],
+       base:{1:'skip',19:'skip',29:'skip',33:'skip',28:'skip',44:'skip',48:'skip'}},
+      {k:'new',role:'new',model:'aruba24',name:'ตัวใหม่ 2nd-11 · Aruba 6200F 24G',ip:'10.6.61.247 · S/N CN67LM70M1',n:24,sfp:[25,26,27,28],base:{}},
+      {k:'oth',role:'oth',model:'hp5140',name:'5140 (2nd-4) · HP 5140 48P',ip:'10.6.61.250 · ไม่ต้องถอด รับสายเพิ่ม',n:48,sfp:[49,50,51,52],
+       base:{12:'inuse',15:'inuse',23:'inuse',24:'inuse',25:'inuse',26:'inuse',28:'inuse',30:'inuse',41:'inuse',43:'inuse',44:'inuse',48:'inuse',
+             1:'cable',2:'cable',3:'cable',7:'cable',8:'cable',9:'cable',10:'cable',37:'cable',46:'cable'}}
+    ],
+    skipNote:{1:'ไม่มีสาย',19:'ไม่มีสาย',29:'ไม่มีสาย',33:'ไม่มีสาย',28:'disabled — ดูด้วยตา ถ้ามีสาย ➜ ตัวใหม่ 1/1/17 หรือ 19',44:'disabled — ดูด้วยตา ถ้ามีสาย ➜ ตัวใหม่ 1/1/17 หรือ 19',48:'สายไป Core เก่า ~118 m — ติด label ม้วนเก็บ'}
+  }
+};
+let floor='F1', sel=null, q='';
+let state={}; try{state=JSON.parse(localStorage.getItem('dds69069b')||'{}')||{}}catch(e){state={}}
+function save(){try{localStorage.setItem('dds69069b',JSON.stringify(state))}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pnum=p=>{const m=String(p).match(/(\d+)$/);return m?+m[1]:p};
+
+function buildMaps(){
+  const cfg=F[floor], maps={};
+  cfg.sw.forEach(s=>{maps[s.k]=Object.assign({},s.base)});
+  DATA[floor].forEach(c=>{
+    maps.old[c.n]=c.id;
+    maps[c.dest==='new'?'new':'oth'][pnum(c.port)]=c.id;
+  });
+  cfg.main.forEach(m=>{
+    if(m.srcSw)maps[m.srcSw][m.srcP]='main:'+m.id;
+    if(m.dstSw)maps[m.dstSw][m.dstP]='main:'+m.id;
+  });
+  return maps;
+}
+function byId(id){
+  const cfg=F[floor];
+  if(id.startsWith('main:'))id=id.slice(5);
+  const m=cfg.main.find(x=>x.id===id); if(m)return {main:true,...m};
+  return DATA[floor].find(x=>x.id===id);
+}
+
+const MODELS={
+  aruba24:{groups:[6,6],left:46,chassis:'#2c3035',label:'Aruba 6200F 24G Class4 PoE 4SFP+',console:'aruba',minW:620},
+  aruba48:{groups:[6,6,6,6],left:46,chassis:'#2c3035',label:'Aruba 6200F 48G Class4 PoE 4SFP+',console:'aruba',minW:980},
+  a3600:{groups:[6,6,6,6],left:60,chassis:'#3a3f44',label:'HP A3600-48',console:'hp',minW:980},
+  cisco48:{groups:[6,6,6,6],left:78,chassis:'#2f3d4a',label:'Catalyst 2960-X 48',console:'cisco',minW:1000},
+  hp5140:{groups:[6,6,6,6],left:40,chassis:'#3b4046',label:'HPE 5140 48G 4SFP+',console:'hp',minW:980}
+};
+function portState(swk,n,v){
+  let cls='free',txt='',id='';
+  if(v==null){}
+  else if(v==='inuse'){cls='inuse';txt='●'}
+  else if(v==='res'){cls='res'}
+  else if(v==='cable'){cls='cable'}
+  else if(v==='skip'){cls='skip';txt=String(n).replace('G','')}
+  else{
+    id=v; const r=byId(v);
+    if(r.main){cls='main';txt=swk==='old'?String(n).replace('G',''):'↑'}
+    else{cls=r.dest==='new'?'new':'oth';txt=String(r.n)}
+    if(state[r.id])cls+=' done';
+    if(sel&&sel===r.id)cls+=' sel';
+    if(r.note&&r.note.startsWith('⚠️'))cls+=' warnp';
+  }
+  return {cls,txt,id};
+}
+function rj45(x,y,w,h,top,swk,n,v){
+  const s=portState(swk,n,v);
+  const nw=w*0.42,nx=x+(w-nw)/2,nh=5;
+  const notch=top?`<rect x="${nx}" y="${y+2}" width="${nw}" height="${nh}" fill="#0b0e11"/>`:`<rect x="${nx}" y="${y+h-2-nh}" width="${nw}" height="${nh}" fill="#0b0e11"/>`;
+  return `<g class="pt ${s.cls}" data-sw="${swk}" data-n="${n}" data-id="${s.id}">
+    <rect class="fr" x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/>
+    <rect class="ho" x="${x+2.5}" y="${y+2.5}" width="${w-5}" height="${h-5}" rx="1.5"/>${s.cls.includes('free')||s.cls.includes('res')?notch:''}
+    <text x="${x+w/2}" y="${y+h/2+(top?1.5:-1.5)}">${s.txt}</text>
+    <text class="ck" x="${x+w/2}" y="${y+h/2}" style="fill:#6ee7a0;font-size:18px">✓</text></g>`;
+}
+function sfpPort(x,y,w,h,swk,n,v){
+  const s=portState(swk,n,v);
+  return `<g class="pt ${s.cls}" data-sw="${swk}" data-n="${n}" data-id="${s.id}">
+    <rect class="fr" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5"/>
+    <rect class="ho" x="${x+2.5}" y="${y+3}" width="${w-5}" height="${h-6}" rx="1"/>
+    <text x="${x+w/2}" y="${y+h/2}" style="font-size:10px">${s.txt}</text>
+    <text class="ck" x="${x+w/2}" y="${y+h/2}" style="fill:#6ee7a0;font-size:15px">✓</text></g>`;
+}
+function faceHTML(s,map){
+  const M=MODELS[s.model];
+  const pw=30,ph=26,gx=3,gg=12,ear=20,top=24,rowGap=6;
+  const H=top+ph*2+rowGap+24;
+  let x=ear+M.left, out='', labels='';
+  let n0=1;
+  M.groups.forEach((cols,gi)=>{
+    for(let c=0;c<cols;c++){
+      const o=n0+c*2, e=o+1, px=x+c*(pw+gx);
+      labels+=`<text x="${px+pw/2}" y="${top-9}" class="sl">${o}</text><text x="${px+pw/2}" y="${top+ph*2+rowGap+12}" class="sl">${e}</text>`;
+      labels+=`<rect x="${px+pw/2-4}" y="${top-6}" width="8" height="3" rx="1" fill="${map[o]==='inuse'?'#3fdc7a':'#46505a'}"/>`;
+      out+=rj45(px,top,pw,ph,true,s.k,o,map[o]);
+      out+=rj45(px,top+ph+rowGap,pw,ph,false,s.k,e,map[e]);
+    }
+    n0+=cols*2; x+=cols*(pw+gx)-gx+gg;
+  });
+  // SFP block 2x2
+  x+=6; const sw=40,sh=22;
+  labels+=`<text x="${x+sw+3}" y="${top-9}" class="sl">SFP</text>`;
+  s.sfp.forEach((p,i)=>{
+    const col=Math.floor(i/2), row=i%2;
+    const sx=x+col*(sw+5), sy=top+2+row*(sh+10);
+    out+=sfpPort(sx,sy,sw,sh,s.k,p,map[p]);
+    labels+=`<text x="${sx+sw/2}" y="${row?sy+sh+9:sy-4}" class="sl" style="font-size:8px">${String(p).replace('G','')}</text>`;
+  });
+  x+=2*(sw+5)+12;
+  // console / mgmt
+  let con='';
+  if(M.console==='aruba'){
+    con=`<rect x="${x}" y="${top}" width="26" height="22" rx="2" fill="#c9ced4"/><rect x="${x+3}" y="${top+3}" width="20" height="16" fill="#0b0e11"/>
+         <rect x="${x}" y="${top+30}" width="26" height="22" rx="2" fill="#c9ced4"/><rect x="${x+3}" y="${top+33}" width="20" height="16" fill="#0b0e11"/>
+         <text x="${x+13}" y="${top-8}" class="sl">Mgmt</text><text x="${x+13}" y="${top+62}" class="sl">Console</text>
+         <rect x="${x+34}" y="${top+4}" width="16" height="7" rx="3.5" fill="#9aa3ad"/><rect x="${x+34}" y="${top+30}" width="12" height="20" rx="1" fill="#9aa3ad"/>
+         <text x="${x+42}" y="${top+62}" class="sl">Aux</text>`;
+    x+=60;
+  }else if(M.console==='hp'){
+    con=`<rect x="${x}" y="${top+14}" width="26" height="22" rx="2" fill="#c9ced4"/><rect x="${x+3}" y="${top+17}" width="20" height="16" fill="#0b0e11"/>
+         <text x="${x+13}" y="${top+48}" class="sl">Console</text>`;
+    x+=36;
+  }else{
+    con=`<rect x="${x}" y="${top+6}" width="22" height="18" rx="2" fill="#c9ced4"/><rect x="${x+3}" y="${top+9}" width="16" height="12" fill="#0b0e11"/>
+         <rect x="${x+2}" y="${top+34}" width="14" height="8" rx="1" fill="#9aa3ad"/><text x="${x+11}" y="${top+54}" class="sl">Con</text>`;
+    x+=32;
+  }
+  const W=x+ear;
+  // left panel
+  let left='';
+  if(s.model==='cisco48'){
+    left=`<rect x="${ear+6}" y="${top-4}" width="${M.left-16}" height="${ph*2+rowGap+8}" rx="3" fill="#24313c"/>`;
+    ['SYST','RPS','MSTR','STAT','DPLX','SPD'].forEach((l,i)=>{left+=`<circle cx="${ear+14}" cy="${top+4+i*9}" r="2.4" fill="${i==0?'#3fdc7a':'#46505a'}"/><text x="${ear+20}" y="${top+5+i*9}" class="sl" style="text-anchor:start;font-size:7px">${l}</text>`});
+    left+=`<rect x="${ear+12}" y="${top+ph*2-4}" width="14" height="8" rx="2" fill="#9aa3ad"/>`;
+  }else{
+    left=`<circle cx="${ear+14}" cy="${top+8}" r="3" fill="#3fdc7a"/><text x="${ear+22}" y="${top+9}" class="sl" style="text-anchor:start;font-size:8px">PWR</text>
+          <circle cx="${ear+14}" cy="${top+22}" r="3" fill="#46505a"/><text x="${ear+22}" y="${top+23}" class="sl" style="text-anchor:start;font-size:8px">SYS</text>`;
+  }
+  const svg=`<svg viewBox="0 0 ${W} ${H}" style="width:max(100%,${M.minW}px)" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="g${s.k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${M.chassis}" stop-opacity="1"/><stop offset="1" stop-color="#15191d"/></linearGradient>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e0a24a"/><rect width="3" height="6" fill="#b26a00"/></pattern>
+    <style>.sl{fill:#b9c2cc;font-size:9px;text-anchor:middle;font-family:Arial,sans-serif}</style></defs>
+    <rect x="0" y="4" width="${ear+2}" height="${H-8}" rx="2" fill="#5d646c"/><circle cx="${ear/2}" cy="18" r="4" fill="#2a2f34"/><circle cx="${ear/2}" cy="${H-18}" r="4" fill="#2a2f34"/>
+    <rect x="${W-ear-2}" y="4" width="${ear+2}" height="${H-8}" rx="2" fill="#5d646c"/><circle cx="${W-ear/2}" cy="18" r="4" fill="#2a2f34"/><circle cx="${W-ear/2}" cy="${H-18}" r="4" fill="#2a2f34"/>
+    <rect x="${ear}" y="0" width="${W-ear*2}" height="${H}" rx="3" fill="url(#g${s.k})" stroke="#0c0f12"/>
+    <text x="${W-ear-8}" y="${H-6}" class="sl" style="text-anchor:end;font-size:9px;fill:#d7dde3;font-weight:700">${M.label}</text>
+    ${left}${labels}${out}${con}</svg>`;
+  return `<div class="scroll">${svg}</div><div class="hint">← เลื่อนซ้าย-ขวาเพื่อดูพอร์ตทั้งหมด</div>`;
+}
+function renderFaces(){
+  const cfg=F[floor], maps=buildMaps();
+  $('#lgOth').textContent='ไป '+cfg.othName;
+  let h='';
+  const order=floor==='F1'?['oth','new','old']:['old','new','oth'];
+  if(floor==='F2')h+=cfg.ctx.map(c=>`<div class="box grey"><h2><span class="role ctx">ใน rack</span>${esc(c.name)}</h2><div class="sub">${esc(c.ip)}</div></div>`).join('');
+  order.forEach(k=>{
+    const s=cfg.sw.find(x=>x.k===k);
+    const tag={old:'ถอดสายออก',new:'ตัวใหม่',oth:'รับสายเพิ่ม'}[s.role];
+    h+=`<div class="box"><h2><span class="role ${s.role}">${tag}</span>${esc(s.name)}</h2><div class="sub">${esc(s.ip)}</div>${faceHTML(s,maps[k])}</div>`;
+  });
+  $('#faces').innerHTML=h;
+}
+function renderList(){
+  const cfg=F[floor], rows=DATA[floor].slice().sort((a,b)=>a.n-b.n);
+  const qq=q.replace(/\D/g,'');
+  let items=cfg.main.map(m=>({id:m.id,a:'หลัก',b:`${m.from} ➜ ${m.to}`,t:'main'}))
+    .concat(rows.map(c=>({id:c.id,a:c.n,b:`➜ ${c.dest==='new'?'ตัวใหม่':cfg.othName} ${c.port} · VLAN ${c.vlan}`,t:c.dest==='new'?'new':'oth',n:c.n})));
+  if(qq)items=items.filter(x=>x.n!==undefined&&String(x.n).startsWith(qq));
+  $('#list').innerHTML=items.length?items.map(x=>`<div class="row ${state[x.id]?'done':''}" data-id="${x.id}"><span class="a">${esc(x.a)}</span><span class="b">${esc(x.b)}</span><span class="t" style="background:var(--${x.t})">${state[x.id]?'✓':''}</span></div>`).join(''):'<div class="empty">ไม่พบ</div>';
+}
+function renderProg(){
+  const ids=DATA[floor].map(x=>x.id).concat(F[floor].main.map(m=>m.id));
+  const d=ids.filter(i=>state[i]).length;
+  $('#pt').textContent=`ย้ายแล้ว ${d} / ${ids.length}`;
+  $('#pb').style.width=(d/ids.length*100)+'%';
+}
+function openSheet(id){
+  sel=id.startsWith('main:')?id.slice(5):id;
+  const r=byId(sel), cfg=F[floor], done=state[sel];
+  let h;
+  if(r.main){
+    h=`<div class="big"><span>${esc(r.from)}</span> ➜ <b>${esc(r.to)}</b><button class="x" data-x>✕</button></div>
+       ${r.lab?`<span class="lab">${esc(r.lab)}</span>`:''}<div class="note ${r.note.includes('⚠️')?'w':''}">${esc(r.note)}</div>`;
+  }else{
+    const old=floor==='F1'?'A3600':'Cisco';
+    const dst=r.dest==='new'?'ตัวใหม่':cfg.othName;
+    h=`<div class="big"><span>${old} <b>${r.n}</b></span> ➜ <span>${esc(dst)} <b>${esc(String(r.port).replace(/^(1\/1\/|GE1\/0\/)/,''))}</b></span><button class="x" data-x>✕</button></div>
+       <div class="meta">${esc(r.old)} ➜ ${esc(r.port)} · VLAN ${esc(r.vlan)} · ${r.st==='up'?'มีเครื่องใช้งาน':'ไม่มีเครื่อง/down'}${r.len?` · สาย ~${esc(r.len)} m`:''}${r.desc?` · ${esc(r.desc)}`:''}</div>
+       <span class="lab">${esc(r.label)}</span>${r.note?`<div class="note ${r.note.startsWith('⚠️')?'w':''}">${esc(r.note)}</div>`:''}`;
+  }
+  h+=`<button class="done-btn ${done?'undo':''}" data-done>${done?'ยกเลิก ✓':'✓ ย้ายแล้ว'}</button>`;
+  $('#sheet').innerHTML=h; $('#sheet').classList.add('on');
+  renderFaces();
+}
+function closeSheet(){sel=null;$('#sheet').classList.remove('on');renderFaces();}
+function info(text){$('#sheet').innerHTML=`<div class="big"><span>${text}</span><button class="x" data-x>✕</button></div>`;$('#sheet').classList.add('on');sel=null;renderFaces();}
+function setHH(){document.documentElement.style.setProperty('--hh',$('#hd').offsetHeight+'px')}
+function all(){renderFaces();renderList();renderProg();setHH();}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.tab');
+  if(t){floor=t.dataset.f;q='';$('#q').value='';closeSheet();document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b===t));all();window.scrollTo(0,0);return}
+  if(e.target.closest('[data-x]')){closeSheet();return}
+  if(e.target.closest('[data-done]')){if(state[sel])delete state[sel];else state[sel]=1;save();const s=sel;renderList();renderProg();openSheet(s);return}
+  const p=e.target.closest('.pt');
+  if(p){
+    if(p.dataset.id){openSheet(p.dataset.id);return}
+    const cl=p.getAttribute('class'), n=p.dataset.n, cfg=F[floor];
+    if(cl.includes('inuse'))info(`พอร์ต ${n} · มีเครื่องใช้งานอยู่ — ห้ามแตะ`);
+    else if(cl.includes('res'))info(`พอร์ต ${n} · กันไว้ ห้ามใช้`);
+    else if(cl.includes('cable'))info(`พอร์ต ${n} · มีสายเดิมเสียบอยู่ (ไม่มีเครื่อง) — ปล่อยไว้`);
+    else if(cl.includes('skip'))info(`พอร์ต ${n} · ไม่ย้าย${cfg.skipNote&&cfg.skipNote[n]?' — '+cfg.skipNote[n]:''}`);
+    else info(`พอร์ต ${n} · ว่าง`);
+    return;
+  }
+  const r=e.target.closest('.row'); if(r){openSheet(r.dataset.id);return}
+});
+$('#q').addEventListener('input',e=>{
+  q=e.target.value; renderList();
+  const qq=q.replace(/\D/g,'');
+  if(qq){const c=DATA[floor].find(x=>String(x.n)===qq); if(c){openSheet(c.id); const el=document.querySelector(`.pt[data-sw="old"][data-n="${c.n}"]`); if(el)el.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});} }
+});
+$('#reset').addEventListener('click',()=>{
+  if(!confirm('ล้างการติ๊กทั้งหมดของ'+(floor==='F1'?'ชั้น 1':'ชั้น 2')+'?'))return;
+  Object.keys(state).forEach(k=>{if(F[floor].pre.some(p=>k.startsWith(p)))delete state[k]});save();closeSheet();all();
+});
+window.addEventListener('resize',setHH);
+try{if(localStorage.getItem('dds69069fit')==='1')document.body.classList.add('fit')}catch(e){}
+function zl(){$('#zoom').textContent=document.body.classList.contains('fit')?'ขยายพอร์ต':'ย่อพอดีจอ'}zl();
+$('#zoom').addEventListener('click',()=>{document.body.classList.toggle('fit');try{localStorage.setItem('dds69069fit',document.body.classList.contains('fit')?'1':'0')}catch(e){};zl()});
+all();
+</script>
+</body>
+</html>
